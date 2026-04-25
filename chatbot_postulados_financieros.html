@@ -1,0 +1,147 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+.wrap{border-radius:16px;overflow:hidden;border:2px solid #AFA9EC;font-family:var(--font-sans)}
+.hdr{background:#534AB7;padding:0}
+.hdr-top{padding:14px 18px 10px;display:flex;align-items:center;gap:12px}
+.hdr-av{width:42px;height:42px;border-radius:50%;background:#EEEDFE;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:500;color:#3C3489;flex-shrink:0}
+.hdr-title{font-size:15px;font-weight:500;color:#EEEDFE}
+.hdr-sub{font-size:11px;color:#AFA9EC;margin-top:2px}
+.hdr-author{background:#3C3489;padding:6px 18px;font-size:11px;color:#CECBF6;text-align:right}
+.pill-bar{background:#3C3489;padding:8px 14px;display:flex;gap:6px;flex-wrap:wrap}
+.pill{font-size:11px;padding:4px 10px;border-radius:20px;cursor:pointer;font-weight:500;border:none;transition:all 0.15s}
+.pill.p{background:#FBEAF0;color:#72243E}.pill.p:hover{background:#F4C0D1}
+.pill.t{background:#E1F5EE;color:#085041}.pill.t:hover{background:#9FE1CB}
+.pill.b{background:#E6F1FB;color:#0C447C}.pill.b:hover{background:#B5D4F4}
+.pill.a{background:#FAEEDA;color:#633806}.pill.a:hover{background:#FAC775}
+#messages{height:340px;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;background:var(--color-background-primary)}
+.msg{max-width:84%;display:flex;flex-direction:column;gap:3px}
+.msg.user{align-self:flex-end;align-items:flex-end}
+.msg.bot{align-self:flex-start;align-items:flex-start}
+.tag-chip{font-size:10px;font-weight:500;padding:2px 8px;border-radius:10px;background:#EEEDFE;color:#3C3489}
+.bubble{padding:10px 13px;border-radius:14px;font-size:13px;line-height:1.65}
+.msg.user .bubble{background:#534AB7;color:#EEEDFE;border-bottom-right-radius:3px}
+.msg.bot .bubble{background:var(--color-background-secondary);color:var(--color-text-primary);border:0.5px solid #CECBF6;border-bottom-left-radius:3px}
+.msg-time{font-size:10px;color:var(--color-text-tertiary);padding:0 3px}
+#input-row{display:flex;gap:8px;padding:10px 14px;border-top:1px solid #CECBF6;background:var(--color-background-primary);align-items:center}
+#qinput{flex:1;padding:8px 13px;border:1.5px solid #AFA9EC;border-radius:20px;font-size:13px;font-family:var(--font-sans);background:var(--color-background-primary);color:var(--color-text-primary);outline:none}
+#qinput:focus{border-color:#534AB7;box-shadow:0 0 0 2px #EEEDFE}
+#sbtn{width:36px;height:36px;border-radius:50%;background:#534AB7;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:background 0.15s}
+#sbtn:hover{background:#3C3489}
+#sbtn svg{width:15px;height:15px;fill:#EEEDFE}
+.dot{width:7px;height:7px;border-radius:50%;background:#AFA9EC;animation:bop 1.1s infinite;display:inline-block}
+.dot:nth-child(2){animation-delay:.2s}.dot:nth-child(3){animation-delay:.4s}
+@keyframes bop{0%,80%,100%{transform:translateY(0)}40%{transform:translateY(-5px)}}
+.footer{background:#3C3489;padding:5px 14px;text-align:center;font-size:10px;color:#AFA9EC}
+.footer span{color:#CECBF6;font-weight:500}
+</style>
+
+<div class="wrap">
+  <div class="hdr">
+    <div class="hdr-top">
+      <div class="hdr-av">CF</div>
+      <div>
+        <div class="hdr-title">Asistente — Postulados Contables</div>
+        <div class="hdr-sub">Información financiera · NIF · Usuarios</div>
+      </div>
+    </div>
+    <div class="hdr-author">Hecho por <strong style="color:#EEEDFE">Anuar Arce Yañez</strong></div>
+  </div>
+
+  <div class="pill-bar">
+    <button class="pill p" onclick="ask('¿Cuáles son los postulados básicos?')">Postulados</button>
+    <button class="pill t" onclick="ask('¿Qué es la devengación contable?')">Devengación</button>
+    <button class="pill b" onclick="ask('¿Qué es un usuario externo?')">Usuarios externos</button>
+    <button class="pill a" onclick="ask('¿Qué postulado aplica en una venta a crédito?')">Venta a crédito</button>
+    <button class="pill p" onclick="ask('¿Qué es la consistencia contable?')">Consistencia</button>
+    <button class="pill t" onclick="ask('¿Qué es el negocio en marcha?')">Negocio en marcha</button>
+    <button class="pill b" onclick="ask('¿Qué es la dualidad económica?')">Dualidad</button>
+    <button class="pill a" onclick="ask('¿Qué es la valuación?')">Valuación</button>
+  </div>
+
+  <div id="messages">
+    <div class="msg bot">
+      <span class="tag-chip">Bienvenida</span>
+      <div class="bubble">¡Hola! Soy tu asistente del cuestionario de <strong>Postulados Básicos de la Información Financiera</strong>.<br><br>Puedes preguntarme sobre postulados, usuarios internos/externos, tipos de contabilidad, casos prácticos y más. ¡Adelante!</div>
+      <span class="msg-time">ahora</span>
+    </div>
+  </div>
+
+  <div id="input-row">
+    <input id="qinput" type="text" placeholder="Escribe tu pregunta aquí..." />
+    <button id="sbtn" onclick="sendMsg()">
+      <svg viewBox="0 0 24 24"><path d="M2 21L23 12 2 3v7l15 2-15 2z"/></svg>
+    </button>
+  </div>
+
+  <div class="footer">Basado en <span>Contabilidad para no Contadores</span> · Cap. 2 y 3</div>
+</div>
+
+<script>
+const KB=[
+  {keys:['postulados','lista','cuáles son','todos','enumera'],tag:'Lista de postulados',answer:'Los 8 postulados básicos (pág. 55):\n\n1. Sustancia económica — registrar la esencia, no solo la forma jurídica.\n2. Entidad económica — contabilidad independiente de los dueños.\n3. Negocio en marcha — se asume continuidad indefinida.\n4. Devengación contable — registrar cuando ocurre, no cuando se cobra.\n5. Asociación de costos y gastos con ingresos — emparejar con el mismo período.\n6. Valuación — registrar al valor más objetivo (precio de pago inicial).\n7. Dualidad económica — todo recurso tiene una fuente; todo cargo tiene abono.\n8. Consistencia — mismo tratamiento contable para operaciones similares.'},
+  {keys:['devengación','devengacion','ingreso no cobrado','cobrado'],tag:'Devengación contable',answer:'La devengación contable (pág. 68) determina el momento en que deben registrarse las transacciones.\n\nEjemplo: una venta a crédito. Se registra el ingreso al momento de la venta, aunque el cliente pague en 60 días.\n\n✔ Este postulado indica el reconocimiento de ingresos aunque no hayan sido cobrados.'},
+  {keys:['entidad económica','entidad economica','accionistas','propietario','independiente','dueño','automóvil dueño'],tag:'Entidad económica',answer:'El postulado de entidad económica (pág. 53) establece que la contabilidad de la empresa es independiente a la de sus dueños.\n\nEjemplo: si un socio compra una casa personal con dinero de la empresa, se registra como préstamo al socio.\n\nLos automóviles de los dueños NO se incluyen en los estados financieros. ✔'},
+  {keys:['negocio en marcha','liquidación','permanencia','límite'],tag:'Negocio en marcha',answer:'El postulado de negocio en marcha (pág. 53) asume que la empresa no tiene límite de permanencia, salvo entidades en liquidación.\n\nPor eso NO es válido usar valores de liquidación si la empresa planea seguir operando.\n\nUna empresa en operación que presenta activos a valores de liquidación → Incorrecto ✖'},
+  {keys:['sustancia económica','sustancia economica','realidad económica','forma jurídica'],tag:'Sustancia económica',answer:'El postulado de sustancia económica (pág. 53) indica que las transacciones deben registrarse conforme a su realidad económica, no solo a su forma jurídica.\n\nNo confundir con consistencia: la consistencia trata de uniformidad en el tiempo; la sustancia económica trata de registrar la esencia real.'},
+  {keys:['consistencia','uniformidad','mismo método','comparabilidad'],tag:'Consistencia',answer:'El postulado de consistencia (pág. 55-56) establece que ante operaciones similares debe aplicarse el mismo tratamiento contable a lo largo del tiempo.\n\nPermite comparar estados financieros entre diferentes períodos.\n\nUsar siempre el mismo método de valuación de inventarios → Correcto ✔'},
+  {keys:['valuación','valuacion','valor pago','precio adquisición','registrar activo'],tag:'Valuación',answer:'El postulado de valuación (pág. 54) establece que se debe captar el valor económico más objetivo. En el reconocimiento inicial, ese valor es el precio de adquisición.\n\nEjemplo: Si se compra mercancía antes de un alza de precios, se registra al precio real de compra, no al nuevo precio anunciado. ✔'},
+  {keys:['dualidad','dualidad económica','cargo abono','debe haber','todo cargo','fuente recurso'],tag:'Dualidad económica',answer:'El postulado de dualidad económica (pág. 54-55) establece que todo recurso tiene una fuente que lo generó.\n\n"A todo cargo corresponde un abono."\n\nEjemplo: compra de mercancía a crédito → debe registrarse aumento en inventario Y la deuda a proveedores. Solo registrar uno → Incorrecto ✖'},
+  {keys:['asociación costos','asociacion costos','gastos ingresos','renta anticipada','herramientas'],tag:'Asociación costos-ingresos',answer:'El postulado de asociación de costos y gastos con ingresos (pág. 69) establece que los costos deben identificarse con los ingresos del mismo período.\n\nEjemplo 1: Renta anual pagada por adelantado → solo se gasta la parte del mes actual.\nEjemplo 2: Herramientas que duran 3 años → no se gastan todas en el mes de compra. Registrar todo al comprar → Incorrecto ✖'},
+  {keys:['usuario externo','usuarios externos','inversionista','acreedor','cliente','proveedor','banco','shcp','cnbv'],tag:'Usuarios externos',answer:'Los usuarios externos (pág. 29-31) son quienes no trabajan en la empresa:\n\n• Inversionistas / accionistas\n• Bancos y acreedores\n• Proveedores\n• Clientes\n• SHCP / SAT / Fisco\n• CNBV\n• Público inversionista\n• Intermediarios financieros\n\nImportante: inversionistas, acreedores, clientes y proveedores son EXTERNOS. ✔'},
+  {keys:['usuario interno','usuarios internos','gerente','director','empleado','analista','jefe'],tag:'Usuarios internos',answer:'Los usuarios internos (pág. 29-31) trabajan dentro de la empresa:\n\n• Director general\n• Gerentes (ventas, producción, etc.)\n• Jefe de personal\n• Analista financiero\n• Jefe de crédito y cobranza\n• Empleados\n\nLa contabilidad administrativa está orientada a estos usuarios.'},
+  {keys:['contabilidad administrativa','contabilidad financiera','contabilidad fiscal','subsistema','tipo contabilidad'],tag:'Tipos de contabilidad',answer:'Tres subsistemas contables (pág. 32-35):\n\n1. Financiera → Externos: acreedores, inversionistas, intermediarios.\n2. Administrativa → Internos: directores, gerentes, jefes.\n3. Fiscal → Autoridades: SHCP, SAT, CNBV.\n\nLa información administrativa es para usuarios INTERNOS, no externos.'},
+  {keys:['normas','nif','función postulados','para qué sirven','base registro'],tag:'Función de los postulados',answer:'Los postulados básicos (pág. 50) son la base sobre la que se efectúa el registro contable de las operaciones.\n\nPermiten presentar información financiera consistente y comparable, y proporcionan sustento teórico para el desarrollo de las NIF.\n\nLas NIF establecen la manera en que se elabora y comunica la información financiera. ✔ Verdadero (pág. 34)'},
+  {keys:['oportunidad','característica','anticipada','posterior','decisión errónea'],tag:'Característica de oportunidad',answer:'La característica de oportunidad (pág. 52) exige que la información financiera se emita en el momento preciso.\n\nTanto la información anticipada como la posterior produciría una toma de decisiones errónea. → Verdadero ✔'},
+  {keys:['gruma','bimbo','televisa','bmv','bolsa mexicana'],tag:'Casos prácticos BMV',answer:'Usuarios de la información financiera de GRUMA:\n\n• Soriana → decide si comprar productos de GRUMA\n• Público inversionista → compra/vende acciones\n• Empleados → evalúan estabilidad laboral\n• Accionistas → deciden sobre dividendos\n• Proveedores de maíz → condiciones de crédito\n• Banco → otorgar préstamos\n• Tiendas OXXO → cuánto surtir y condiciones'},
+  {keys:['venta crédito','postulado aplica','cuál postulado','diciembre','60 días'],tag:'Postulado: venta a crédito',answer:'Postulado aplicable: Devengación contable\n\nVentas de diciembre se reconocen como ingresos de ese mes aunque el pago llegue en 60 días. → Correcto ✔\n\nEl ingreso se registra cuando se genera el derecho económico (la venta), no cuando llega el efectivo.'},
+  {keys:['impuesto','sat','shcp','obligaciones fiscales','sanción','multa','iva','isr'],tag:'Obligaciones fiscales',answer:'Impuestos principales (SAT):\n• ISR — Impuesto Sobre la Renta\n• IVA — Impuesto al Valor Agregado\n• IEPS — Producción y Servicios\n• ISAN — Automóviles Nuevos\n\nSanciones por incumplimiento:\n• Multas (Art. 70-91 del CFF)\n• Actualizaciones y recargos (Art. 21 CFF)\n• Penas privativas de libertad\n• Gastos de ejecución (embargos)'}
+];
+
+function find(q){
+  const n=q.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+  let best=null,top=0;
+  for(const it of KB){let s=0;for(const k of it.keys){const kn=k.normalize("NFD").replace(/[\u0300-\u036f]/g,"");if(n.includes(kn))s+=kn.length;}if(s>top){top=s;best=it;}}
+  return top>0?best:null;
+}
+
+function fmt(t){return t.replace(/\n/g,'<br>')}
+function ts(){return new Date().toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'})}
+
+function addMsg(role,text,tag){
+  const m=document.getElementById('messages');
+  const d=document.createElement('div');
+  d.className='msg '+role;
+  let h='';
+  if(tag&&role==='bot')h+=`<span class="tag-chip">${tag}</span>`;
+  h+=`<div class="bubble">${fmt(text)}</div><span class="msg-time">${ts()}</span>`;
+  d.innerHTML=h;m.appendChild(d);m.scrollTop=m.scrollHeight;
+}
+
+function showTyping(){
+  const m=document.getElementById('messages');
+  const d=document.createElement('div');
+  d.className='msg bot';d.id='typ';
+  d.innerHTML=`<div class="bubble"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>`;
+  m.appendChild(d);m.scrollTop=m.scrollHeight;
+}
+function hideTyping(){const t=document.getElementById('typ');if(t)t.remove();}
+
+function ask(q){document.getElementById('qinput').value=q;sendMsg();}
+
+function sendMsg(){
+  const inp=document.getElementById('qinput');
+  const q=inp.value.trim();if(!q)return;
+  inp.value='';
+  addMsg('user',q,null);
+  showTyping();
+  setTimeout(()=>{
+    hideTyping();
+    const r=find(q);
+    if(r)addMsg('bot',r.answer,r.tag);
+    else addMsg('bot','No encontré esa información en el cuestionario. Intenta preguntar sobre algún postulado específico, usuarios internos/externos, tipos de contabilidad o casos prácticos.','Sugerencia');
+  },600);
+}
+
+document.getElementById('qinput').addEventListener('keydown',e=>{if(e.key==='Enter')sendMsg();});
+</script>
